@@ -78,7 +78,7 @@ DEFAULT_CONFIG := Config {
 		server = net.IP4_Loopback,
 		lobby = net.IP4_Loopback,
 		lobbyEnabled = false,
-		renderer3D = false
+		renderer3D = true
 	},
 	server = {
 		players = 2,

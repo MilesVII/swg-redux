@@ -26,6 +26,37 @@ EXPLOSION_MIN_GAP_S := f32(.05)
 EXPLOSION_PITCH_RANGE := [2]f32 { .92, 1.08 }
 // losing a unit plays the frag sound this low
 LOSS_SOUND_PITCH :: f32(.64)
+
+// losing a unit shakes the picture: the post effects' distortion swells and fades over a few
+// seconds, losses close together add up
+// extra distortion of one loss at its peak, 2 makes it three times as strong
+LOSS_DISTORTION_EXTRA :: f32(2)
+// however many losses overlap, distortion doesn't grow past this much extra
+LOSS_DISTORTION_MAX_EXTRA :: f32(4)
+LOSS_DISTORTION_RISE_S :: f32(.25)
+LOSS_DISTORTION_FADE_S :: f32(3)
+
+// when each recent loss happened
+@(private="file")
+lossShakes: [dynamic]f64
+
+// how many times the chosen distortion is shown right now, 1 when nothing was lost lately
+@(private="file")
+lossDistortionScale :: proc() -> f32 {
+	now := rl.GetTime()
+	extra: f32 = 0
+	for i := len(lossShakes) - 1; i >= 0; i -= 1 {
+		t := f32(now - lossShakes[i])
+		if t >= LOSS_DISTORTION_RISE_S + LOSS_DISTORTION_FADE_S {
+			unordered_remove(&lossShakes, i)
+			continue
+		}
+		rise := math.smoothstep(f32(0), LOSS_DISTORTION_RISE_S, t)
+		fade := 1 - math.smoothstep(LOSS_DISTORTION_RISE_S, LOSS_DISTORTION_RISE_S + LOSS_DISTORTION_FADE_S, t)
+		extra += LOSS_DISTORTION_EXTRA * rise * fade
+	}
+	return 1 + min(extra, LOSS_DISTORTION_MAX_EXTRA)
+}
 @(private)
 FRAG_COUNTER_DISAPPEAR_S := f32(4.2)
 
@@ -462,7 +493,11 @@ clientPostFX :: proc(tex: rl.RenderTexture2D) {
 		rl.BeginTextureMode(tex)
 		rl.BeginShaderMode(postfxShader.shader)
 		postfxShader.state.windowSize = ui.windowSizeF()
+		// a recent loss boosts the distortion for this frame only, the setting stays as chosen
+		chosen := postfxShader.state.distortion
+		postfxShader.state.distortion = chosen * lossDistortionScale()
 		shaded.updatePostFXShader(&postfxShader)
+		postfxShader.state.distortion = chosen
 		rl.DrawTextureRec(
 			tex.texture,
 			{ 0, 0, f32(tex.texture.width), f32(-tex.texture.height) },
@@ -537,9 +572,12 @@ updateExplosions :: proc() {
 				else {
 					unordered_remove(&clientState.game.players[pix].units, uix)
 					// one of yours is gone
-					if pix == clientState.myPix && !(bonk.highlight && bonk.lethal) {
-						rl.SetSoundPitch(fragSound, LOSS_SOUND_PITCH)
-						rl.PlaySound(fragSound)
+					if pix == clientState.myPix {
+						append(&lossShakes, rl.GetTime())
+						if !(bonk.highlight && bonk.lethal) {
+							rl.SetSoundPitch(fragSound, LOSS_SOUND_PITCH)
+							rl.PlaySound(fragSound)
+						}
 					}
 				}
 			}
@@ -679,6 +717,7 @@ resetGameState :: proc() {
 	clear(&clientSentOrders)
 	clear(&clientState.explosions)
 	clear(&counterBatterySigns)
+	clear(&lossShakes)
 	clientFirstUpdate = true
 	selectedUnitId = NO_SELECTION
 	lastSelectedUnitId = NO_SELECTION

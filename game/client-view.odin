@@ -49,7 +49,7 @@ ScreenShock :: struct {
 }
 
 @(private)
-activeView: ^ClientView = &VIEW_2D
+activeView: ^ClientView = &VIEW_3D
 
 // --- settings panel, toggled with F1 ---
 

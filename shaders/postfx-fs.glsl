@@ -106,7 +106,8 @@ void main() {
 	float ifx2 = INTERFERENCE2 * distortion * (r * peak(uv.y, 0.2, 0.2));
 	uv.x += ifx1 - ifx2;
 
-	float blur = BLUR * distortion;
+	// distortion swells past 1 for a moment when a unit is lost, keep the mixes in range
+	float blur = min(BLUR * distortion, 1.0);
 	float chromaBlur = CHROMABLUR * decoloration;
 	float d = 1.0 / XRES * (BLURSIZE + ifx2 * 100.0);
 	vec3 lsignal = vec3(0.0);
@@ -127,7 +128,7 @@ void main() {
 	vec3 signal = lumat * (1.0 - blur) + blur * lsignal + chroat * (1.0 - chromaBlur) + chromaBlur * csignal;
 
 	float scanl = 0.5 + 0.5 * abs(sin(PI * uv.y * YRES));
-	scanl = mix(1.0, scanl, SCAN_DEFECT * distortion);
+	scanl = mix(1.0, scanl, min(SCAN_DEFECT * distortion, 1.0));
 
 	float lchroma = signal.y * mix(1.0, SATURATION, decoloration);
 	float phase = signal.z * 2.0 * PI;

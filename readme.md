@@ -72,7 +72,7 @@ Games are free for all or team games: two teams of two, two teams of three or th
 - Settings are saved per player name to `settings.toml` and restored on start, `--renderer` overrides the saved renderer
 - Game servers record every game under `replays/`. When a game ends the client asks whether to save the replay, into its own `replays/` folder, and then whether to watch it. Saved replays are also listed under `WATCH A REPLAY` in the lobby menu
 - A replay shows the whole map without fog of war, every player's moves included. `Left`/`Right` step through the turns, `Space` toggles automatic playback, `Esc` leaves
-- `F2` switches between 2D and 3D renderers, the default is set with `renderer` in config.toml
+- `F2` switches between 2D and 3D renderers, 3D unless `renderer` in config.toml says otherwise
 - `F12` saves a screenshot
 - Window is resizable
 - A lost connection is retried every three seconds, rejoining the game where it was
