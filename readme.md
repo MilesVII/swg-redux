@@ -1,5 +1,7 @@
 # Kriegsspiel
-A turn-based wargame featuring fog of war, bestagons and indirekt fire
+![gameplay screenshot](https://github.com/MilesVII/swg-redux/raw/refs/heads/master/screenshots/screenshot005.png)
+
+*A turn-based wargame featuring fog of war, bestagons and indirekt fire*
 
 ## Build instructions
 Requires [odin](https://odin-lang.org/docs/install/) `dev-2026-10` or newer to be installed
